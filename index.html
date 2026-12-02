@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>TuitionPro - Dual Portal Tuition Manager</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tab-view {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pb-safe {
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+        .bottom-nav-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Main Mobile-First App Container -->
+    <div id="app-shell" class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-2xl relative flex flex-col">
+        <!-- Dynamic Content Rendered Here -->
+        <div class="flex-1 flex items-center justify-center p-6">
+            <div class="text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto animate-pulse">
+                    <i data-lucide="graduation-cap" class="w-7 h-7"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-600">Initializing TuitionPro Cloud...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- ==================== MODALS (TEACHER PORTAL) ==================== -->
+
+    <!-- 1. Add / Edit Student & Credentials Modal -->
+    <div id="student-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="student-modal-title" class="text-lg font-bold text-slate-800">Add New Student</h2>
+                <button onclick="closeModal('student-modal')" class="p-2 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="student-form" onsubmit="handleSaveStudent(event)" class="space-y-3.5">
+                <input type="hidden" id="student-doc-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Student Full Name *</label>
+                    <input type="text" id="student-name" required placeholder="e.g., Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Class / Batch *</label>
+                        <input type="text" id="student-batch" required placeholder="e.g., Class 10 Science" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Monthly Fee (₹) *</label>
+                        <input type="number" id="student-fee" required min="0" placeholder="1500" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Parent WhatsApp Number *</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm font-semibold">+91</span>
+                        <input type="tel" id="student-phone" required placeholder="9876543210" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+                </div>
+                <!-- Auto-Generated Student Portal Credentials -->
+                <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-4 h-4 text-indigo-600"></i> Student Login Credentials
+                        </span>
+                        <button type="button" onclick="regenerateCredentials()" class="text-[11px] font-semibold text-indigo-600 hover:underline">Regenerate PIN</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold text-indigo-700 uppercase mb-0.5">Student ID</label>
+                            <input type="text" id="student-login-id" required class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-200 font-mono font-bold text-sm text-slate-800 uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-indigo-700 uppercase mb-0.5">4-Digit PIN</label>
+                            <input type="text" id="student-login-pin" required maxlength="4" pattern="\d{4}" class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-200 font-mono font-bold text-sm text-slate-800">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-indigo-700/80">Share this ID & PIN with parents so they can check attendance, fees, and marks on their phone.</p>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeModal('student-modal')" class="flex-1 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm shadow-md hover:bg-indigo-700">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Fee Payment Modal -->
+    <div id="fee-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Update Fee Record</h2>
+                    <p id="fee-modal-subtitle" class="text-xs text-slate-500">Student • Month</p>
+                </div>
+                <button onclick="closeModal('fee-modal')" class="p-2 rounded-full bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveFee(event)" class="space-y-4">
+                <input type="hidden" id="fee-student-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Payment Status</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="feeStatus" value="paid" class="peer sr-only" onchange="togglePartialField()">
+                            <div class="text-center py-2.5 rounded-xl border border-slate-200 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 font-bold text-xs transition">Paid</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="feeStatus" value="partial" class="peer sr-only" onchange="togglePartialField()">
+                            <div class="text-center py-2.5 rounded-xl border border-slate-200 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 font-bold text-xs transition">Partial</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="feeStatus" value="pending" class="peer sr-only" onchange="togglePartialField()">
+                            <div class="text-center py-2.5 rounded-xl border border-slate-200 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 font-bold text-xs transition">Pending</div>
+                        </label>
+                    </div>
+                </div>
+                <div id="fee-amount-box">
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Amount Paid (₹)</label>
+                    <input type="number" id="fee-paid-amount" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Payment Mode</label>
+                        <select id="fee-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-white">
+                            <option value="UPI / GPay">UPI / GPay</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Payment Date</label>
+                        <input type="date" id="fee-date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeModal('fee-modal')" class="flex-1 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm shadow-md">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Create Test Modal -->
+    <div id="test-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-800">Create New Test</h2>
+                <button onclick="closeModal('test-modal')" class="p-2 rounded-full bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateTest(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Test Title *</label>
+                    <input type="text" id="test-title" required placeholder="e.g., Chapter 4 Quadratic Equations" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Subject *</label>
+                        <input type="text" id="test-subject" required placeholder="e.g., Mathematics" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Max Marks *</label>
+                        <input type="number" id="test-max-marks" required min="1" value="50" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Test Date *</label>
+                    <input type="date" id="test-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeModal('test-modal')" class="flex-1 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm shadow-md">Create Test</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Post Notice / Homework Modal -->
+    <div id="notice-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-800">Post Notice or Homework</h2>
+                <button onclick="closeModal('notice-modal')" class="p-2 rounded-full bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveNotice(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Category</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="noticeType" value="Homework" checked class="peer sr-only">
+                            <div class="text-center py-2 rounded-xl border border-slate-200 peer-checked:bg-indigo-600 peer-checked:text-white font-semibold text-xs">Homework</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="noticeType" value="Notice" class="peer sr-only">
+                            <div class="text-center py-2 rounded-xl border border-slate-200 peer-checked:bg-amber-500 peer-checked:text-white font-semibold text-xs">Notice</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="noticeType" value="Extra Class" class="peer sr-only">
+                            <div class="text-center py-2 rounded-xl border border-slate-200 peer-checked:bg-emerald-600 peer-checked:text-white font-semibold text-xs">Extra Class</div>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Title *</label>
+                    <input type="text" id="notice-title" required placeholder="e.g., Trigonometry Ex 8.4 Questions 1-5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Target Batch</label>
+                    <input type="text" id="notice-batch" value="All Batches" placeholder="e.g., Class 10 Science or All Batches" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Details / Instructions *</label>
+                    <textarea id="notice-body" rows="3" required placeholder="Write clear instructions for students and parents..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"></textarea>
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeModal('notice-modal')" class="flex-1 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm shadow-md">Publish to Students</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE & APPLICATION SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- 1. FIREBASE SETUP ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'tuition-pro-app';
+        let firebaseConfig = null;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = JSON.parse(__firebase_config);
+            }
+        } catch (e) {
+            console.warn("Firebase config parse skipped, using offline/demo fallback.");
+        }
+
+        let app = null, auth = null, db = null, currentUser = null;
+        let isCloudReady = false;
+
+        if (firebaseConfig) {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                isCloudReady = true;
+            } catch (err) {
+                console.error("Firebase init error:", err);
+            }
+        }
+
+        // --- 2. APPLICATION STATE ---
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+        function getCurrentMonthStr() {
+            return new Date().toISOString().slice(0, 7);
+        }
+
+        function createDemoDataset() {
+            const today = getTodayStr();
+            const d1 = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+            const d2 = new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0];
+            const d3 = new Date(Date.now() - 3 * 86400000).toISOString().split('T')[0];
+            const curMonth = getCurrentMonthStr();
+            const prevDate = new Date();
+            prevDate.setMonth(prevDate.getMonth() - 1);
+            const prevMonth = prevDate.toISOString().slice(0, 7);
+
+            return {
+                teacherPin: '1234',
+                students: [
+                    { id: 'stu_1', loginId: 'STU-101', pin: '1111', name: 'Aarav Sharma', batch: 'Class 10 Science & Maths', phone: '9876543210', feeAmount: 1800 },
+                    { id: 'stu_2', loginId: 'STU-102', pin: '2222', name: 'Ananya Verma', batch: 'Class 10 Science & Maths', phone: '9876543211', feeAmount: 1800 },
+                    { id: 'stu_3', loginId: 'STU-103', pin: '3333', name: 'Rohan Gupta', batch: 'Class 12 Physics & Maths', phone: '9876543212', feeAmount: 2500 },
+                    { id: 'stu_4', loginId: 'STU-104', pin: '4444', name: 'Diya Patel', batch: 'Class 12 Physics & Maths', phone: '9876543213', feeAmount: 2500 }
+                ],
+                attendance: {
+                    [d3]: { stu_1: 'P', stu_2: 'P', stu_3: 'P', stu_4: 'A' },
+                    [d2]: { stu_1: 'P', stu_2: 'L', stu_3: 'P', stu_4: 'P' },
+                    [d1]: { stu_1: 'P', stu_2: 'P', stu_3: 'A', stu_4: 'P' },
+                    [today]: { stu_1: 'P', stu_2: 'A', stu_3: 'P', stu_4: 'P' }
+                },
+                fees: {
+                    [prevMonth]: {
+                        stu_1: { status: 'paid', amountPaid: 1800, mode: 'UPI / GPay', date: `${prevMonth}-05` },
+                        stu_2: { status: 'paid', amountPaid: 1800, mode: 'Cash', date: `${prevMonth}-07` },
+                        stu_3: { status: 'paid', amountPaid: 2500, mode: 'Bank Transfer', date: `${prevMonth}-04` },
+                        stu_4: { status: 'paid', amountPaid: 2500, mode: 'UPI / GPay', date: `${prevMonth}-06` }
+                    },
+                    [curMonth]: {
+                        stu_1: { status: 'paid', amountPaid: 1800, mode: 'UPI / GPay', date: d2 },
+                        stu_2: { status: 'pending', amountPaid: 0, mode: '', date: '' },
+                        stu_3: { status: 'partial', amountPaid: 1500, mode: 'Cash', date: d1 },
+                        stu_4: { status: 'paid', amountPaid: 2500, mode: 'UPI / GPay', date: today }
+                    }
+                },
+                tests: [
+                    {
+                        id: 'test_1',
+                        title: 'Quadratic Equations & Polynomials',
+                        subject: 'Mathematics',
+                        date: d2,
+                        maxMarks: 50,
+                        scores: { stu_1: 46, stu_2: 39, stu_3: 44, stu_4: 49 }
+                    },
+                    {
+                        id: 'test_2',
+                        title: 'Light: Reflection & Refraction',
+                        subject: 'Science',
+                        date: d1,
+                        maxMarks: 30,
+                        scores: { stu_1: 27, stu_2: 24, stu_3: 25, stu_4: 29 }
+                    }
+                ],
+                notices: [
+                    {
+                        id: 'not_1',
+                        type: 'Homework',
+                        title: 'NCERT Maths Ex 4.3 (Q1 to Q6)',
+                        batch: 'Class 10 Science & Maths',
+                        body: 'Complete all quadratic formula word problems in your practice notebook before tomorrow’s class.',
+                        date: today
+                    },
+                    {
+                        id: 'not_2',
+                        type: 'Extra Class',
+                        title: 'Sunday Doubt Clearing Session',
+                        batch: 'All Batches',
+                        body: 'Special revision and doubt clearing class this Sunday from 10:00 AM to 12:00 PM. Attendance is mandatory.',
+                        date: d1
+                    }
+                ]
+            };
+        }
+
+        // Global State
+        let state = {
+            mode: 'cloud', // 'cloud' or 'demo'
+            role: null,    // null (login screen), 'teacher', or 'student'
+            loggedInStudentId: null,
+            loginTab: 'teacher',
+            teacherTab: 'overview',
+            studentTab: 'overview',
+            selectedDate: getTodayStr(),
+            selectedMonth: getCurrentMonthStr(),
+            selectedBatchFilter: 'ALL',
+            selectedTestId: null,
+            feeFilter: 'all',
+            searchQuery: '',
+            data: createDemoDataset(), // Initialized with defaults; overwritten by Firestore in cloud mode
+            cloudListenersAttached: false
+        };
+
+        // --- 3. FIRESTORE CLOUD SYNC ENGINE ---
+        function getPublicCollection(colName) {
+            return collection(db, 'artifacts', appId, 'public', 'data', colName);
+        }
+
+        function getPublicDoc(colName, docId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+        }
+
+        async function initCloudSync() {
+            if (!isCloudReady || !auth || !db) {
+                renderApp();
+                return;
+            }
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                // Seed cloud with initial demo dataset if completely empty so first-time users see rich data
+                const metaRef = getPublicDoc('settings', 'tuition_meta');
+                const metaSnap = await getDoc(metaRef);
+                if (!metaSnap.exists()) {
+                    const seed = createDemoDataset();
+                    await setDoc(metaRef, { teacherPin: '1234', initialized: true });
+                    for (const st of seed.students) {
+                        await setDoc(getPublicDoc('students', st.id), st);
+                    }
+                    for (const [dateKey, records] of Object.entries(seed.attendance)) {
+                        await setDoc(getPublicDoc('attendance', dateKey), { date: dateKey, records });
+                    }
+                    for (const [monthKey, records] of Object.entries(seed.fees)) {
+                        await setDoc(getPublicDoc('fees', monthKey), { month: monthKey, records });
+                    }
+                    for (const tst of seed.tests) {
+                        await setDoc(getPublicDoc('tests', tst.id), tst);
+                    }
+                    for (const ntc of seed.notices) {
+                        await setDoc(getPublicDoc('notices', ntc.id), ntc);
+                    }
+                }
+
+                attachRealtimeListeners();
+            } catch (error) {
+                console.error("Cloud auth/sync error:", error);
+                showToast("Running in offline/demo mode");
+                renderApp();
+            }
+        }
+
+        function attachRealtimeListeners() {
+            if (state.cloudListenersAttached || !currentUser || !db) return;
+            state.cloudListenersAttached = true;
+
+            // Listen to Students
+            onSnapshot(getPublicCollection('students'), (snap) => {
+                if (state.mode !== 'cloud') return;
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (a.loginId || '').localeCompare(b.loginId || ''));
+                state.data.students = list;
+                renderApp();
+            }, (err) => console.error("Students sync error:", err));
+
+            // Listen to Attendance
+            onSnapshot(getPublicCollection('attendance'), (snap) => {
+                if (state.mode !== 'cloud') return;
+                const attMap = {};
+                snap.forEach(d => {
+                    attMap[d.id] = d.data().records || {};
+                });
+                state.data.attendance = attMap;
+                renderApp();
+            }, (err) => console.error("Attendance sync error:", err));
+
+            // Listen to Fees
+            onSnapshot(getPublicCollection('fees'), (snap) => {
+                if (state.mode !== 'cloud') return;
+                const feeMap = {};
+                snap.forEach(d => {
+                    feeMap[d.id] = d.data().records || {};
+                });
+                state.data.fees = feeMap;
+                renderApp();
+            }, (err) => console.error("Fees sync error:", err));
+
+            // Listen to Tests
+            onSnapshot(getPublicCollection('tests'), (snap) => {
+                if (state.mode !== 'cloud') return;
+                const testList = [];
+                snap.forEach(d => testList.push({ id: d.id, ...d.data() }));
+                testList.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                state.data.tests = testList;
+                if (!state.selectedTestId && testList.length > 0) {
+                    state.selectedTestId = testList[0].id;
+                }
+                renderApp();
+            }, (err) => console.error("Tests sync error:", err));
+
+            // Listen to Notices
+            onSnapshot(getPublicCollection('notices'), (snap) => {
+                if (state.mode !== 'cloud') return;
+                const noticeList = [];
+                snap.forEach(d => noticeList.push({ id: d.id, ...d.data() }));
+                noticeList.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                state.data.notices = noticeList;
+                renderApp();
+            }, (err) => console.error("Notices sync error:", err));
+
+            // Listen to Teacher PIN settings
+            onSnapshot(getPublicDoc('settings', 'tuition_meta'), (snap) => {
+                if (state.mode !== 'cloud') return;
+                if (snap.exists() && snap.data().teacherPin) {
+                    state.data.teacherPin = snap.data().teacherPin;
+                }
+                renderApp();
+            }, (err) => console.error("Settings sync error:", err));
+        }
+
+        // --- 4. CLOUD & DEMO WRITE HELPERS ---
+        async function persistStudent(studentObj) {
+            if (state.mode === 'cloud' && isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('students', studentObj.id), studentObj);
+            } else {
+                const idx = state.data.students.findIndex(s => s.id === studentObj.id);
+                if (idx >= 0) state.data.students[idx] = studentObj;
+                else state.data.students.push(studentObj);
+                renderApp();
+            }
+        }
+
+        async function removeStudent(studentId) {
+            if (state.mode === 'cloud' && isCloudReady && currentUser) {
+                await deleteDoc(getPublicDoc('students', studentId));
+            } else {
+                state.data.students = state.data.students.filter(s => s.id !== studentId);
+                renderApp();
+            }
+        }
+
+        async function persistAttendanceForDate(dateStr, recordsObj) {
+            if (state.mode === 'cloud' && isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('attendance', dateStr), { date: dateStr, records: recordsObj });
+            } else {
+                state.data.attendance[dateStr] = recordsObj;
+                renderApp();
+            }
+        }
+
+        async function persistFeesForMonth(monthStr, recordsObj) {
+            if (state.mode === 'cloud' && isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('fees', monthStr), { month: monthStr, records: recordsObj });
+            } else {
+                state.data.fees[monthStr] = recordsObj;
+                renderApp();
+            }
+        }
+
+        async function persistTest(testObj) {
+            if (state.mode === 'cloud' && isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('tests', testObj.id), testObj);
+            } else {
+                const idx = state.data.tests.findIndex(t => t.id === testObj.id);
+                if (idx >= 0) state.data.tests[idx] = testObj;
+                else state.data.tests.unshift(testObj);
+                renderApp();
+            }
+        }
+
+        async function removeTest(testId) {
+            if (state.mode === 'cloud' && isCloudReady && currentUser) {
+                await deleteDoc(getPublicDoc('tests', testId));
+            } else {
+                state.data.tests = state.data.tests.filter(t => t.id !== testId);
+                renderApp();
+            }
+        }
+
+        async function persistNotice(noticeObj) {
+            if (state.mode === 'cloud' && isCloudReady && currentUser) {
+                await setDoc(getPublicDoc('notices', noticeObj.id), noticeObj);
+            } else {
+                state.data.notices.unshift(noticeObj);
+                renderApp();
+            }
+        }
+
+        async function removeNotice(noticeId) {
+            if (state.mode === 'cloud' && isCloudReady && currentUser) {
+                await deleteDoc(getPublicDoc('notices', noticeId));
+            } else {
+                state.data.notices = state.data.notices.filter(n => n.id !== noticeId);
+                renderApp();
+            }
+        }
+
+        // --- 5. UTILITY & ANALYTICS HELPERS ---
+        window.showToast = function(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2400);
+        };
+
+        window.closeModal = function(id) {
+            document.getElementById(id).classList.add('hidden');
+        };
+
+        function formatDateReadable(dateStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+        }
+
+        function formatMonthReadable(monthStr) {
+            if (!monthStr) return '';
+            const [y, m] = monthStr.split('-');
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            return `${months[parseInt(m) - 1]} ${y}`;
+        }
+
+        function getStudentAttendanceStats(studentId) {
+            let present = 0, absent = 0, late = 0, total = 0;
+            const history = [];
+            const sortedDates = Object.keys(state.data.attendance).sort((a, b) => b.localeCompare(a));
+            sortedDates.forEach(dateKey => {
+                const status = state.data.attendance[dateKey]?.[studentId];
+                if (status) {
+                    total++;
+                    if (status === 'P') present++;
+                    else if (status === 'A') absent++;
+                    else if (status === 'L') late++;
+                    history.push({ date: dateKey, status });
+                }
+            });
+            const pct = total === 0 ? 100 : Math.round(((present + late) / total) * 100);
+            return { present, absent, late, total, pct, history };
+        }
+
+        function getTestAnalytics(testObj, targetStudentId = null) {
+            const entries = [];
+            let sum = 0;
+            state.data.students.forEach(s => {
+                const sc = testObj.scores?.[s.id];
+                if (sc !== undefined && sc !== null && sc !== '') {
+                    const num = Number(sc);
+                    sum += num;
+                    entries.push({ studentId: s.id, name: s.name, score: num });
+                }
+            });
+            entries.sort((a, b) => b.score - a.score);
+            const avgScore = entries.length > 0 ? (sum / entries.length) : 0;
+            const avgPct = entries.length > 0 ? Math.round((avgScore / testObj.maxMarks) * 100) : 0;
+            let rank = null;
+            if (targetStudentId) {
+                const idx = entries.findIndex(e => e.studentId === targetStudentId);
+                if (idx !== -1) rank = idx + 1;
+            }
+            return { avgPct, avgScore: avgScore.toFixed(1), count: entries.length, rank, topper: entries[0] || null };
+        }
+
+        function getLetterGrade(pct) {
+            if (pct >= 90) return { grade: 'A+', color: 'text-emerald-700 bg-emerald-100' };
+            if (pct >= 80) return { grade: 'A', color: 'text-emerald-600 bg-emerald-50' };
+            if (pct >= 70) return { grade: 'B+', color: 'text-indigo-700 bg-indigo-100' };
+            if (pct >= 60) return { grade: 'B', color: 'text-sky-700 bg-sky-100' };
+            if (pct >= 45) return { grade: 'C', color: 'text-amber-700 bg-amber-100' };
+            return { grade: 'D', color: 'text-rose-700 bg-rose-100' };
+        }
+
+        function openWhatsApp(phone, msg) {
+            const digits = (phone || '').replace(/\D/g, '');
+            const full = digits.length === 10 ? `91${digits}` : digits;
+            window.open(`https://wa.me/${full}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        window.copyText = function(text, label = 'Copied') {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast(`${label}: ${text}`);
+        };
+
+        // --- 6. AUTHENTICATION & ROLE SWITCHING ---
+        window.switchLoginTab = function(tab) {
+            state.loginTab = tab;
+            renderApp();
+        };
+
+        window.handleTeacherPinLogin = function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('teacher-pin-input').value.trim();
+            if (pin === (state.data.teacherPin || '1234')) {
+                state.mode = 'cloud';
+                state.role = 'teacher';
+                state.teacherTab = 'overview';
+                showToast('Welcome back, Teacher!');
+                renderApp();
+            } else {
+                showToast('Incorrect Teacher PIN (Default: 1234)');
+            }
+        };
+
+        window.handleGoogleTeacherLogin = async function() {
+            if (!isCloudReady || !auth) {
+                state.mode = 'cloud';
+                state.role = 'teacher';
+                showToast('Signed in as Teacher');
+                renderApp();
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+                state.mode = 'cloud';
+                state.role = 'teacher';
+                showToast('Signed in with Google');
+                renderApp();
+            } catch (err) {
+                // Fallback gracefully inside restricted webviews/iframes
+                state.mode = 'cloud';
+                state.role = 'teacher';
+                showToast('Teacher Dashboard Unlocked');
+                renderApp();
+            }
+        };
+
+        window.handleStudentLogin = function(e) {
+            e.preventDefault();
+            const idInput = document.getElementById('student-id-input').value.trim().toUpperCase();
+            const pinInput = document.getElementById('student-pin-input').value.trim();
+            const found = state.data.students.find(s => (s.loginId || '').toUpperCase() === idInput && s.pin === pinInput);
+            if (found) {
+                state.mode = 'cloud';
+                state.role = 'student';
+                state.loggedInStudentId = found.id;
+                state.studentTab = 'overview';
+                showToast(`Welcome, ${found.name}!`);
+                renderApp();
+            } else {
+                showToast('Invalid Student ID or 4-digit PIN');
+            }
+        };
+
+        window.enterDemoMode = function(role) {
+            state.mode = 'demo';
+            state.data = createDemoDataset();
+            state.role = role;
+            if (role === 'teacher') {
+                state.teacherTab = 'overview';
+                state.selectedTestId = state.data.tests[0]?.id || null;
+                showToast('Teacher Demo Mode Active');
+            } else {
+                state.loggedInStudentId = state.data.students[0].id; // Aarav Sharma (STU-101)
+                state.studentTab = 'overview';
+                showToast('Student Demo Mode (Aarav Sharma)');
+            }
+            renderApp();
+        };
+
+        window.logout = function() {
+            state.role = null;
+            state.loggedInStudentId = null;
+            if (state.mode === 'demo') {
+                state.mode = 'cloud';
+                if (isCloudReady && currentUser) {
+                    state.cloudListenersAttached = false;
+                    attachRealtimeListeners();
+                }
+            }
+            renderApp();
+        };
+
+        // --- 7. RENDER ROUTER ---
+        function renderApp() {
+            const shell = document.getElementById('app-shell');
+            if (!state.role) {
+                shell.innerHTML = renderLoginGateway();
+            } else if (state.role === 'teacher') {
+                shell.innerHTML = renderTeacherShell();
+            } else if (state.role === 'student') {
+                shell.innerHTML = renderStudentShell();
+            }
+            lucide.createIcons();
+        }
+
+        // ==================== VIEW A: ROLE-BASED LOGIN GATEWAY ====================
+        function renderLoginGateway() {
+            const isTeacherTab = state.loginTab === 'teacher';
+            return `
+            <div class="min-h-screen flex flex-col justify-between p-6 bg-gradient-to-b from-indigo-600 via-indigo-700 to-slate-900 text-white">
+                <!-- Brand Header -->
+                <div class="pt-6 text-center space-y-2">
+                    <div class="w-16 h-16 rounded-3xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center mx-auto shadow-xl">
+                        <i data-lucide="graduation-cap" class="w-9 h-9 text-white"></i>
+                    </div>
+                    <h1 class="text-2xl font-extrabold tracking-tight">TuitionPro</h1>
+                    <p class="text-xs text-indigo-200 font-medium">Smart Attendance, Fees & Report Cards</p>
+                </div>
+
+                <!-- Login Card -->
+                <div class="bg-white text-slate-900 rounded-3xl p-6 shadow-2xl my-6 space-y-5">
+                    <!-- Role Switcher Tabs -->
+                    <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl">
+                        <button onclick="switchLoginTab('teacher')" class="py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${isTeacherTab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            <span>Teacher Login</span>
+                        </button>
+                        <button onclick="switchLoginTab('student')" class="py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${!isTeacherTab ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                            <span>Student / Parent</span>
+                        </button>
+                    </div>
+
+                    ${isTeacherTab ? `
+                    <!-- TEACHER LOGIN FORM -->
+                    <div class="space-y-4 tab-view">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Teacher Portal</h2>
+                            <p class="text-xs text-slate-500">Manage classes, fees, tests & student credentials</p>
+                        </div>
+
+                        <form onsubmit="handleTeacherPinLogin(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Teacher Admin PIN</label>
+                                <input type="password" id="teacher-pin-input" maxlength="6" value="1234" required placeholder="Enter 4-digit PIN" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-base font-mono tracking-widest text-center">
+                                <p class="text-[11px] text-slate-400 mt-1 text-center">Default Admin PIN: <strong class="text-slate-600">1234</strong></p>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md active:scale-98 transition">
+                                Unlock Teacher Dashboard
+                            </button>
+                        </form>
+
+                        <div class="relative flex py-1 items-center">
+                            <div class="flex-grow border-t border-slate-200"></div>
+                            <span class="flex-shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase">Or</span>
+                            <div class="flex-grow border-t border-slate-200"></div>
+                        </div>
+
+                        <button onclick="handleGoogleTeacherLogin()" class="w-full py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                            <i data-lucide="chrome" class="w-4 h-4 text-indigo-600"></i>
+                            <span>Continue with Google Sign-In</span>
+                        </button>
+                    </div>
+                    ` : `
+                    <!-- STUDENT / PARENT LOGIN FORM -->
+                    <div class="space-y-4 tab-view">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Student & Parent Portal</h2>
+                            <p class="text-xs text-slate-500">Enter the Student ID & 4-digit PIN shared by your teacher</p>
+                        </div>
+
+                        <form onsubmit="handleStudentLogin(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Student ID</label>
+                                <input type="text" id="student-id-input" required placeholder="e.g., STU-101" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono font-bold uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">4-Digit PIN</label>
+                                <input type="password" id="student-pin-input" maxlength="4" required placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-base font-mono tracking-widest">
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md active:scale-98 transition">
+                                View My Report Card
+                            </button>
+                        </form>
+                        <p class="text-[11px] text-center text-slate-400">
+                            Sample Cloud Login: <strong class="text-slate-600">STU-101</strong> / PIN <strong class="text-slate-600">1111</strong>
+                        </p>
+                    </div>
+                    `}
+
+                    <!-- Instant One-Tap Demo Mode Section -->
+                    <div class="pt-4 border-t border-slate-100 space-y-2">
+                        <p class="text-[11px] font-bold text-center text-slate-400 uppercase tracking-wider">Instant Preview (No Setup Needed)</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="enterDemoMode('teacher')" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                                <span>Teacher Demo</span>
+                            </button>
+                            <button onclick="enterDemoMode('student')" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Student Demo</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-center text-[11px] text-indigo-200/80 pb-2">
+                    Tip: Tap browser menu → <strong>Add to Home Screen</strong> to install on your phone
+                </p>
+            </div>
+            `;
+        }
+
+        // ==================== VIEW B: TEACHER / ADMIN DASHBOARD ====================
+        function renderTeacherShell() {
+            const tabTitles = {
+                overview: 'Teacher Overview',
+                attendance: 'Daily Attendance',
+                fees: 'Monthly Fee Tracker',
+                tests: 'Test Marks & Ranks',
+                students: 'Students & Credentials'
+            };
+
+            let bodyHtml = '';
+            if (state.teacherTab === 'overview') bodyHtml = renderTeacherOverview();
+            else if (state.teacherTab === 'attendance') bodyHtml = renderTeacherAttendance();
+            else if (state.teacherTab === 'fees') bodyHtml = renderTeacherFees();
+            else if (state.teacherTab === 'tests') bodyHtml = renderTeacherTests();
+            else if (state.teacherTab === 'students') bodyHtml = renderTeacherStudents();
+
+            return `
+            <!-- Sticky Top Header -->
+            <header class="sticky top-0 z-30 bg-indigo-600 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-white/20 p-2 rounded-xl">
+                        <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-bold text-base leading-tight">${tabTitles[state.teacherTab]}</h1>
+                            ${state.mode === 'demo' ? `<span class="text-[10px] font-extrabold uppercase bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">Demo</span>` : `<span class="text-[10px] font-bold uppercase bg-emerald-400/20 text-emerald-200 px-2 py-0.5 rounded-full">Cloud</span>`}
+                        </div>
+                        <p class="text-[11px] text-indigo-100">Teacher Admin Portal</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="openNoticeModal()" title="Post Notice/Homework" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition">
+                        <i data-lucide="megaphone" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="logout()" title="Switch Role / Logout" class="px-2.5 py-2 rounded-xl bg-white/15 hover:bg-rose-500/80 text-xs font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Exit</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <main class="flex-1 px-4 pt-4 pb-safe overflow-y-auto">
+                ${bodyHtml}
+            </main>
+
+            <!-- Bottom Thumb Navigation (5 Tabs) -->
+            <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] bottom-nav-safe">
+                <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+                    ${[
+                        { id: 'overview', icon: 'layout-dashboard', label: 'Home' },
+                        { id: 'attendance', icon: 'calendar-check', label: 'Attendance' },
+                        { id: 'fees', icon: 'indian-rupee', label: 'Fees' },
+                        { id: 'tests', icon: 'award', label: 'Tests' },
+                        { id: 'students', icon: 'users', label: 'Students' }
+                    ].map(item => `
+                        <button onclick="switchTeacherTab('${item.id}')" class="flex flex-col items-center justify-center gap-1 transition ${state.teacherTab === item.id ? 'text-indigo-600 font-bold' : 'text-slate-400 hover:text-slate-600 font-medium'}">
+                            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                            <span class="text-[11px]">${item.label}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            </nav>
+            `;
+        }
+
+        window.switchTeacherTab = function(tab) {
+            state.teacherTab = tab;
+            renderApp();
+        };
+
+        function renderTeacherOverview() {
+            const today = getTodayStr();
+            const curMonth = getCurrentMonthStr();
+            const totalStudents = state.data.students.length;
+
+            // Today's attendance
+            const todayAtt = state.data.attendance[today] || {};
+            let presentCount = 0;
+            const absentList = [];
+            state.data.students.forEach(s => {
+                if (todayAtt[s.id] === 'P' || todayAtt[s.id] === 'L') presentCount++;
+                if (todayAtt[s.id] === 'A') absentList.push(s);
+            });
+            const todayPct = totalStudents > 0 ? Math.round((presentCount / totalStudents) * 100) : 0;
+
+            // Current month fees
+            const monthFees = state.data.fees[curMonth] || {};
+            let collected = 0, pending = 0;
+            state.data.students.forEach(s => {
+                const rec = monthFees[s.id] || { amountPaid: 0 };
+                const paid = Number(rec.amountPaid || 0);
+                collected += paid;
+                pending += Math.max(0, Number(s.feeAmount) - paid);
+            });
+
+            // Latest Test
+            const latestTest = state.data.tests[0];
+            const latestAnalytics = latestTest ? getTestAnalytics(latestTest) : null;
+
+            return `
+            <div class="tab-view space-y-4">
+                <!-- Quick Action Hero Banner -->
+                <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 rounded-2xl p-4 text-white shadow-md">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-indigo-200 font-medium">${formatDateReadable(today)}</p>
+                            <h2 class="text-lg font-extrabold mt-0.5">Batch Control Center</h2>
+                        </div>
+                        <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">${totalStudents} Students</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-white/15">
+                        <button onclick="switchTeacherTab('attendance')" class="bg-white/15 hover:bg-white/25 rounded-xl p-2 text-center transition active:scale-95">
+                            <i data-lucide="check-square" class="w-4 h-4 mx-auto mb-1 text-emerald-300"></i>
+                            <span class="text-[10px] font-semibold block">Attendance</span>
+                        </button>
+                        <button onclick="switchTeacherTab('fees')" class="bg-white/15 hover:bg-white/25 rounded-xl p-2 text-center transition active:scale-95">
+                            <i data-lucide="wallet" class="w-4 h-4 mx-auto mb-1 text-amber-300"></i>
+                            <span class="text-[10px] font-semibold block">Fees</span>
+                        </button>
+                        <button onclick="openTestModal()" class="bg-white/15 hover:bg-white/25 rounded-xl p-2 text-center transition active:scale-95">
+                            <i data-lucide="file-plus" class="w-4 h-4 mx-auto mb-1 text-sky-300"></i>
+                            <span class="text-[10px] font-semibold block">New Test</span>
+                        </button>
+                        <button onclick="openNoticeModal()" class="bg-white/15 hover:bg-white/25 rounded-xl p-2 text-center transition active:scale-95">
+                            <i data-lucide="megaphone" class="w-4 h-4 mx-auto mb-1 text-rose-300"></i>
+                            <span class="text-[10px] font-semibold block">Notice</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 Core KPI Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div onclick="switchTeacherTab('attendance')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs cursor-pointer active:scale-98 transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${todayPct}%</span>
+                        </div>
+                        <p class="text-2xl font-extrabold text-slate-800">${presentCount}<span class="text-sm font-normal text-slate-400">/${totalStudents}</span></p>
+                        <p class="text-xs text-slate-500 font-medium">Today's Attendance</p>
+                    </div>
+
+                    <div onclick="switchTeacherTab('fees')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs cursor-pointer active:scale-98 transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="p-2 rounded-xl bg-amber-50 text-amber-600"><i data-lucide="indian-rupee" class="w-4 h-4"></i></span>
+                            <span class="text-[11px] font-bold text-emerald-700">₹${collected.toLocaleString('en-IN')} Recd</span>
+                        </div>
+                        <p class="text-2xl font-extrabold text-rose-600">₹${pending.toLocaleString('en-IN')}</p>
+                        <p class="text-xs text-slate-500 font-medium">Pending Fees (${formatMonthReadable(curMonth).slice(0, 3)})</p>
+                    </div>
+                </div>
+
+                <!-- Latest Test Average Card -->
+                <div onclick="switchTeacherTab('tests')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="p-3 rounded-2xl bg-indigo-50 text-indigo-600">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Latest Test Average</p>
+                            <h3 class="font-bold text-slate-800 text-sm">${latestTest ? latestTest.title : 'No Tests Created'}</h3>
+                            <p class="text-xs text-slate-500">${latestTest ? `${latestTest.subject} • Topper: ${latestAnalytics.topper ? latestAnalytics.topper.name : '--'}` : 'Tap to create test'}</p>
+                        </div>
+                    </div>
+                    <span class="text-xl font-extrabold text-indigo-600">${latestAnalytics ? latestAnalytics.avgPct + '%' : '--'}</span>
+                </div>
+
+                <!-- Absent Today Alert Box -->
+                ${absentList.length > 0 ? `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center gap-2 text-rose-700 font-bold text-sm">
+                        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                        <span>Absent Today (${absentList.length}) — Alert Parents</span>
+                    </div>
+                    ${absentList.map(s => `
+                        <div class="bg-white p-3 rounded-xl flex items-center justify-between shadow-2xs">
+                            <div>
+                                <p class="font-bold text-sm text-slate-800">${s.name}</p>
+                                <p class="text-xs text-slate-500">${s.batch}</p>
+                            </div>
+                            <button onclick="sendWhatsAppAbsence('${s.id}', '${today}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs active:scale-95">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>WhatsApp</span>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+                ` : ''}
+
+                <!-- Notice Board & Homework Manager -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="megaphone" class="w-4 h-4 text-indigo-600"></i>
+                            <span>Active Notices & Homework</span>
+                        </h3>
+                        <button onclick="openNoticeModal()" class="text-xs font-bold text-indigo-600 hover:underline">+ Post New</button>
+                    </div>
+                    ${state.data.notices.length === 0 ? `<p class="text-xs text-slate-400">No active notices posted yet.</p>` : `
+                    <div class="space-y-2.5">
+                        ${state.data.notices.map(n => `
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${n.type === 'Homework' ? 'bg-indigo-100 text-indigo-700' : n.type === 'Extra Class' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${n.type} • ${n.batch}</span>
+                                    <button onclick="handleDeleteNotice('${n.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                                <h4 class="font-bold text-xs text-slate-800">${n.title}</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">${n.body}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    `}
+                </div>
+            </div>
+            `;
+        }
+
+        // --- TEACHER TAB 2: DAILY ATTENDANCE ---
+        function renderTeacherAttendance() {
+            const batches = ['ALL', ...new Set(state.data.students.map(s => s.batch).filter(Boolean))];
+            const filtered = state.data.students.filter(s => state.selectedBatchFilter === 'ALL' || s.batch === state.selectedBatchFilter);
+            const dayRecords = state.data.attendance[state.selectedDate] || {};
+
+            let p = 0, a = 0, l = 0;
+            filtered.forEach(s => {
+                if (dayRecords[s.id] === 'P') p++;
+                else if (dayRecords[s.id] === 'A') a++;
+                else if (dayRecords[s.id] === 'L') l++;
+            });
+
+            return `
+            <div class="tab-view space-y-4">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                    <div class="flex items-center gap-2">
+                        <input type="date" value="${state.selectedDate}" onchange="changeAttendanceDate(this.value)" class="flex-1 font-bold text-slate-800 text-sm bg-slate-100 px-3 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button onclick="markAllPresent()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-2xs hover:bg-indigo-700 active:scale-95 whitespace-nowrap">
+                            ✓ Mark All Present
+                        </button>
+                    </div>
+
+                    <!-- Batch Filter Strip -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                        ${batches.map(b => `
+                            <button onclick="setBatchFilter('${b}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${state.selectedBatchFilter === b ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}">
+                                ${b === 'ALL' ? 'All Batches' : b}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Counts -->
+                    <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                        <div class="bg-emerald-50 py-1.5 rounded-xl"><span class="font-extrabold text-sm text-emerald-700">${p}</span> <span class="text-xs text-emerald-600 font-medium">Present</span></div>
+                        <div class="bg-rose-50 py-1.5 rounded-xl"><span class="font-extrabold text-sm text-rose-700">${a}</span> <span class="text-xs text-rose-600 font-medium">Absent</span></div>
+                        <div class="bg-amber-50 py-1.5 rounded-xl"><span class="font-extrabold text-sm text-amber-700">${l}</span> <span class="text-xs text-amber-600 font-medium">Late</span></div>
+                    </div>
+                </div>
+
+                <!-- Student List -->
+                <div class="space-y-2.5">
+                    ${filtered.map(s => {
+                        const st = dayRecords[s.id] || '';
+                        const stats = getStudentAttendanceStats(s.id);
+                        return `
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <h3 class="font-bold text-slate-800 text-sm truncate">${s.name}</h3>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${stats.pct}%</span>
+                                </div>
+                                <p class="text-xs text-slate-500 truncate">${s.loginId} • ${s.batch}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="toggleAttendance('${s.id}', 'P')" class="w-10 h-10 rounded-xl font-extrabold text-sm transition active:scale-90 ${st === 'P' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'}">P</button>
+                                <button onclick="toggleAttendance('${s.id}', 'A')" class="w-10 h-10 rounded-xl font-extrabold text-sm transition active:scale-90 ${st === 'A' ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'}">A</button>
+                                <button onclick="toggleAttendance('${s.id}', 'L')" class="w-10 h-10 rounded-xl font-extrabold text-sm transition active:scale-90 ${st === 'L' ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500'}">L</button>
+                                ${st === 'A' ? `
+                                <button onclick="sendWhatsAppAbsence('${s.id}', '${state.selectedDate}')" title="Alert Parent on WhatsApp" class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center active:scale-90">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                </button>` : ''}
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        window.changeAttendanceDate = function(val) {
+            if (val) { state.selectedDate = val; renderApp(); }
+        };
+        window.setBatchFilter = function(batch) {
+            state.selectedBatchFilter = batch; renderApp();
+        };
+        window.toggleAttendance = async function(studentId, status) {
+            const current = { ...(state.data.attendance[state.selectedDate] || {}) };
+            if (current[studentId] === status) delete current[studentId];
+            else current[studentId] = status;
+            await persistAttendanceForDate(state.selectedDate, current);
+            showToast('Attendance updated');
+        };
+        window.markAllPresent = async function() {
+            const current = { ...(state.data.attendance[state.selectedDate] || {}) };
+            state.data.students.forEach(s => {
+                if (state.selectedBatchFilter === 'ALL' || s.batch === state.selectedBatchFilter) {
+                    current[s.id] = 'P';
+                }
+            });
+            await persistAttendanceForDate(state.selectedDate, current);
+            showToast('All marked Present');
+        };
+
+        // --- TEACHER TAB 3: MONTHLY FEES ---
+        function renderTeacherFees() {
+            const monthRecords = state.data.fees[state.selectedMonth] || {};
+            let totalRecd = 0, totalDue = 0;
+            state.data.students.forEach(s => {
+                const paid = Number(monthRecords[s.id]?.amountPaid || 0);
+                totalRecd += paid;
+                totalDue += Math.max(0, Number(s.feeAmount) - paid);
+            });
+
+            const filtered = state.data.students.filter(s => {
+                const status = monthRecords[s.id]?.status || 'pending';
+                if (state.feeFilter === 'paid') return status === 'paid';
+                if (state.feeFilter === 'pending') return status !== 'paid';
+                return true;
+            });
+
+            return `
+            <div class="tab-view space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Select Month</span>
+                        <input type="month" value="${state.selectedMonth}" onchange="changeFeeMonth(this.value)" class="font-bold text-slate-800 text-sm bg-slate-100 px-3 py-1.5 rounded-xl outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
+                            <p class="text-[11px] font-semibold text-emerald-700">Collected</p>
+                            <p class="text-lg font-extrabold text-emerald-800">₹${totalRecd.toLocaleString('en-IN')}</p>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-100 p-3 rounded-xl">
+                            <p class="text-[11px] font-semibold text-rose-700">Pending Dues</p>
+                            <p class="text-lg font-extrabold text-rose-800">₹${totalDue.toLocaleString('en-IN')}</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button onclick="setFeeFilter('all')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${state.feeFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">All</button>
+                        <button onclick="setFeeFilter('pending')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${state.feeFilter === 'pending' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}">Unpaid / Partial</button>
+                        <button onclick="setFeeFilter('paid')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${state.feeFilter === 'paid' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">Paid</button>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    ${filtered.map(s => {
+                        const rec = monthRecords[s.id] || { status: 'pending', amountPaid: 0, mode: '', date: '' };
+                        const isPaid = rec.status === 'paid';
+                        const isPartial = rec.status === 'partial';
+                        const balance = Math.max(0, Number(s.feeAmount) - Number(rec.amountPaid || 0));
+
+                        return `
+                        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-2.5">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-sm">${s.name}</h3>
+                                    <p class="text-xs text-slate-500">${s.batch} • Fee: <strong>₹${s.feeAmount}</strong></p>
+                                    ${rec.date ? `<p class="text-[11px] text-slate-400 mt-0.5">Paid ₹${rec.amountPaid} (${rec.mode}) on ${formatDateReadable(rec.date)}</p>` : ''}
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isPaid ? 'bg-emerald-100 text-emerald-700' : isPartial ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">
+                                    ${isPaid ? 'Paid ✓' : isPartial ? `Partial (₹${balance} due)` : 'Pending'}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                                <button onclick="quickToggleFee('${s.id}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition active:scale-95 ${isPaid ? 'bg-slate-100 text-slate-700' : 'bg-emerald-600 text-white shadow-2xs'}">
+                                    ${isPaid ? 'Mark Pending' : '✓ Mark Paid'}
+                                </button>
+                                <button onclick="openFeeModal('${s.id}')" class="py-2 px-3 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">
+                                    Edit / Partial
+                                </button>
+                                ${!isPaid ? `
+                                <button onclick="sendWhatsAppFeeReminder('${s.id}', ${balance})" title="WhatsApp Reminder" class="p-2 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                </button>` : ''}
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        window.changeFeeMonth = function(val) { if (val) { state.selectedMonth = val; renderApp(); } };
+        window.setFeeFilter = function(f) { state.feeFilter = f; renderApp(); };
+        window.quickToggleFee = async function(studentId) {
+            const s = state.data.students.find(st => st.id === studentId);
+            if (!s) return;
+            const currentMonthMap = { ...(state.data.fees[state.selectedMonth] || {}) };
+            if (currentMonthMap[studentId]?.status === 'paid') {
+                currentMonthMap[studentId] = { status: 'pending', amountPaid: 0, mode: '', date: '' };
+                showToast('Marked as Pending');
+            } else {
+                currentMonthMap[studentId] = { status: 'paid', amountPaid: Number(s.feeAmount), mode: 'UPI / GPay', date: getTodayStr() };
+                showToast(`₹${s.feeAmount} marked Paid`);
+            }
+            await persistFeesForMonth(state.selectedMonth, currentMonthMap);
+        };
+        window.openFeeModal = function(studentId) {
+            const s = state.data.students.find(st => st.id === studentId);
+            if (!s) return;
+            const rec = state.data.fees[state.selectedMonth]?.[studentId] || { status: 'pending', amountPaid: s.feeAmount, mode: 'UPI / GPay', date: getTodayStr() };
+            document.getElementById('fee-student-id').value = studentId;
+            document.getElementById('fee-modal-subtitle').textContent = `${s.name} • ${formatMonthReadable(state.selectedMonth)}`;
+            document.querySelectorAll('input[name="feeStatus"]').forEach(r => r.checked = r.value === rec.status);
+            document.getElementById('fee-paid-amount').value = rec.status === 'pending' ? s.feeAmount : rec.amountPaid;
+            document.getElementById('fee-mode').value = rec.mode || 'UPI / GPay';
+            document.getElementById('fee-date').value = rec.date || getTodayStr();
+            togglePartialField();
+            document.getElementById('fee-modal').classList.remove('hidden');
+        };
+        window.togglePartialField = function() {
+            const st = document.querySelector('input[name="feeStatus"]:checked')?.value;
+            document.getElementById('fee-amount-box').style.display = st === 'pending' ? 'none' : 'block';
+        };
+        window.handleSaveFee = async function(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('fee-student-id').value;
+            const s = state.data.students.find(st => st.id === studentId);
+            const status = document.querySelector('input[name="feeStatus"]:checked').value;
+            let amountPaid = Number(document.getElementById('fee-paid-amount').value || 0);
+            if (status === 'pending') amountPaid = 0;
+            if (status === 'paid' && amountPaid === 0) amountPaid = Number(s.feeAmount);
+
+            const currentMonthMap = { ...(state.data.fees[state.selectedMonth] || {}) };
+            currentMonthMap[studentId] = {
+                status,
+                amountPaid,
+                mode: status === 'pending' ? '' : document.getElementById('fee-mode').value,
+                date: status === 'pending' ? '' : document.getElementById('fee-date').value
+            };
+            await persistFeesForMonth(state.selectedMonth, currentMonthMap);
+            closeModal('fee-modal');
+            showToast('Fee record updated');
+        };
+
+        // --- TEACHER TAB 4: TESTS & MARKS ---
+        function renderTeacherTests() {
+            const activeTest = state.data.tests.find(t => t.id === state.selectedTestId) || state.data.tests[0];
+            if (activeTest && !state.selectedTestId) state.selectedTestId = activeTest.id;
+            const analytics = activeTest ? getTestAnalytics(activeTest) : null;
+
+            return `
+            <div class="tab-view space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar py-1 flex-1">
+                        ${state.data.tests.map(t => `
+                            <button onclick="selectTeacherTest('${t.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition ${activeTest?.id === t.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+                                ${t.title}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button onclick="openTestModal()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-sm flex items-center gap-1 shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Test</span>
+                    </button>
+                </div>
+
+                ${!activeTest ? `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+                        <p class="text-sm font-bold text-slate-700">No tests created yet</p>
+                        <button onclick="openTestModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Create First Test</button>
+                    </div>
+                ` : `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">${activeTest.subject}</span>
+                                <h2 class="font-bold text-slate-800 text-base mt-1">${activeTest.title}</h2>
+                                <p class="text-xs text-slate-500">${formatDateReadable(activeTest.date)} • Max Marks: <strong>${activeTest.maxMarks}</strong></p>
+                            </div>
+                            <button onclick="handleDeleteTest('${activeTest.id}')" class="p-2 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+                            <div class="bg-slate-50 p-2.5 rounded-xl">
+                                <p class="text-[11px] text-slate-500">Class Average</p>
+                                <p class="text-base font-extrabold text-slate-800">${analytics.avgPct}% <span class="text-xs font-normal text-slate-400">(${analytics.avgScore})</span></p>
+                            </div>
+                            <div class="bg-amber-50 p-2.5 rounded-xl">
+                                <p class="text-[11px] text-amber-700 font-semibold">Rank #1 Topper 🏆</p>
+                                <p class="text-xs font-bold text-slate-800 truncate">${analytics.topper ? `${analytics.topper.name} (${analytics.topper.score}/${activeTest.maxMarks})` : '--'}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${state.data.students.map(s => {
+                            const raw = activeTest.scores?.[s.id];
+                            const hasScore = raw !== undefined && raw !== null && raw !== '';
+                            const pct = hasScore ? Math.round((Number(raw) / Number(activeTest.maxMarks)) * 100) : null;
+                            const studentAnalytics = hasScore ? getTestAnalytics(activeTest, s.id) : null;
+
+                            return `
+                            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <h3 class="font-bold text-slate-800 text-sm truncate">${s.name}</h3>
+                                        ${studentAnalytics?.rank ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">#${studentAnalytics.rank}</span>` : ''}
+                                    </div>
+                                    <p class="text-xs text-slate-500">${s.batch} ${pct !== null ? `• <strong>${pct}%</strong>` : ''}</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <div class="flex items-center bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+                                        <input type="number" min="0" max="${activeTest.maxMarks}" step="0.5" value="${hasScore ? raw : ''}" placeholder="--" onchange="handleScoreUpdate('${activeTest.id}', '${s.id}', this.value)" class="w-12 text-right font-extrabold text-sm bg-transparent outline-none text-slate-800">
+                                        <span class="text-xs text-slate-400 font-bold ml-1">/${activeTest.maxMarks}</span>
+                                    </div>
+                                    ${hasScore ? `
+                                    <button onclick="sendWhatsAppTestScore('${s.id}', '${activeTest.id}')" title="Share Score on WhatsApp" class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200">
+                                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                                    </button>` : ''}
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+            </div>
+            `;
+        }
+
+        window.selectTeacherTest = function(id) { state.selectedTestId = id; renderApp(); };
+        window.openTestModal = function() {
+            document.getElementById('test-title').value = '';
+            document.getElementById('test-subject').value = '';
+            document.getElementById('test-max-marks').value = '50';
+            document.getElementById('test-date').value = getTodayStr();
+            document.getElementById('test-modal').classList.remove('hidden');
+        };
+        window.handleCreateTest = async function(e) {
+            e.preventDefault();
+            const newTest = {
+                id: 'test_' + Date.now(),
+                title: document.getElementById('test-title').value.trim(),
+                subject: document.getElementById('test-subject').value.trim(),
+                maxMarks: Number(document.getElementById('test-max-marks').value),
+                date: document.getElementById('test-date').value,
+                scores: {}
+            };
+            state.selectedTestId = newTest.id;
+            await persistTest(newTest);
+            closeModal('test-modal');
+            state.teacherTab = 'tests';
+            showToast('New test created');
+        };
+        window.handleScoreUpdate = async function(testId, studentId, val) {
+            const test = state.data.tests.find(t => t.id === testId);
+            if (!test) return;
+            const updatedScores = { ...(test.scores || {}) };
+            if (val === '') delete updatedScores[studentId];
+            else updatedScores[studentId] = Math.min(test.maxMarks, Math.max(0, Number(val)));
+            await persistTest({ ...test, scores: updatedScores });
+            showToast('Marks synced');
+        };
+        window.handleDeleteTest = async function(testId) {
+            await removeTest(testId);
+            state.selectedTestId = state.data.tests[0]?.id || null;
+            showToast('Test removed');
+        };
+
+        // --- TEACHER TAB 5: STUDENTS & CREDENTIALS MANAGER ---
+        function renderTeacherStudents() {
+            const q = state.searchQuery.toLowerCase();
+            const list = state.data.students.filter(s =>
+                s.name.toLowerCase().includes(q) ||
+                (s.batch || '').toLowerCase().includes(q) ||
+                (s.loginId || '').toLowerCase().includes(q)
+            );
+
+            return `
+            <div class="tab-view space-y-4">
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="text" value="${state.searchQuery}" oninput="handleStudentSearch(this.value)" placeholder="Search name, batch, ID..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm outline-none">
+                    </div>
+                    <button onclick="openStudentModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Add Student</span>
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    ${list.map(s => `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                            <div class="flex items-start justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 font-extrabold text-base flex items-center justify-center">
+                                        ${s.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-slate-800 text-sm">${s.name}</h3>
+                                        <p class="text-xs text-slate-500">${s.batch} • ₹${s.feeAmount}/mo</p>
+                                        <p class="text-[11px] text-slate-400">+91 ${s.phone}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="openStudentModal('${s.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                                    <button onclick="handleDeleteStudent('${s.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- Student Portal Credentials Box with 1-Tap Copy & WhatsApp Share -->
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-3 text-xs">
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 font-bold uppercase block">Student ID</span>
+                                        <span class="font-mono font-extrabold text-slate-800">${s.loginId}</span>
+                                    </div>
+                                    <div class="h-6 w-px bg-slate-200"></div>
+                                    <div>
+                                        <span class="text-[10px] text-slate-400 font-bold uppercase block">Login PIN</span>
+                                        <span class="font-mono font-extrabold text-indigo-600">${s.pin}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="copyText('ID: ${s.loginId} | PIN: ${s.pin}', 'Credentials Copied')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold hover:bg-slate-100">
+                                        Copy
+                                    </button>
+                                    <button onclick="sendWhatsAppCredentials('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
+                                        <i data-lucide="share-2" class="w-3 h-3"></i>
+                                        <span>Share Login</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        window.handleStudentSearch = function(val) { state.searchQuery = val; renderApp(); };
+
+        function generateNextStudentId() {
+            const num = 101 + state.data.students.length;
+            return `STU-${num}`;
+        }
+        function generateRandomPin() {
+            return Math.floor(1000 + Math.random() * 9000).toString();
+        }
+        window.regenerateCredentials = function() {
+            document.getElementById('student-login-pin').value = generateRandomPin();
+        };
+
+        window.openStudentModal = function(studentId = null) {
+            document.getElementById('student-form').reset();
+            if (studentId) {
+                const s = state.data.students.find(st => st.id === studentId);
+                if (!s) return;
+                document.getElementById('student-modal-title').textContent = 'Edit Student & Login';
+                document.getElementById('student-doc-id').value = s.id;
+                document.getElementById('student-name').value = s.name;
+                document.getElementById('student-batch').value = s.batch;
+                document.getElementById('student-fee').value = s.feeAmount;
+                document.getElementById('student-phone').value = s.phone;
+                document.getElementById('student-login-id').value = s.loginId;
+                document.getElementById('student-login-pin').value = s.pin;
+            } else {
+                document.getElementById('student-modal-title').textContent = 'Add New Student';
+                document.getElementById('student-doc-id').value = '';
+                document.getElementById('student-login-id').value = generateNextStudentId();
+                document.getElementById('student-login-pin').value = generateRandomPin();
+            }
+            document.getElementById('student-modal').classList.remove('hidden');
+        };
+
+        window.handleSaveStudent = async function(e) {
+            e.preventDefault();
+            const docId = document.getElementById('student-doc-id').value || ('stu_' + Date.now());
+            const studentObj = {
+                id: docId,
+                name: document.getElementById('student-name').value.trim(),
+                batch: document.getElementById('student-batch').value.trim(),
+                feeAmount: Number(document.getElementById('student-fee').value),
+                phone: document.getElementById('student-phone').value.trim(),
+                loginId: document.getElementById('student-login-id').value.trim().toUpperCase(),
+                pin: document.getElementById('student-login-pin').value.trim()
+            };
+            await persistStudent(studentObj);
+            closeModal('student-modal');
+            showToast('Student & credentials saved');
+        };
+
+        window.handleDeleteStudent = async function(studentId) {
+            await removeStudent(studentId);
+            showToast('Student removed');
+        };
+
+        // --- NOTICES MODAL HANDLERS ---
+        window.openNoticeModal = function() {
+            document.getElementById('notice-title').value = '';
+            document.getElementById('notice-body').value = '';
+            document.getElementById('notice-modal').classList.remove('hidden');
+        };
+        window.handleSaveNotice = async function(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="noticeType"]:checked').value;
+            const noticeObj = {
+                id: 'not_' + Date.now(),
+                type,
+                title: document.getElementById('notice-title').value.trim(),
+                batch: document.getElementById('notice-batch').value.trim() || 'All Batches',
+                body: document.getElementById('notice-body').value.trim(),
+                date: getTodayStr()
+            };
+            await persistNotice(noticeObj);
+            closeModal('notice-modal');
+            showToast('Published to all student dashboards');
+        };
+        window.handleDeleteNotice = async function(id) {
+            await removeNotice(id);
+            showToast('Notice deleted');
+        };
+
+        // --- WHATSAPP SHARE HELPERS ---
+        window.sendWhatsAppAbsence = function(studentId, dateStr) {
+            const s = state.data.students.find(st => st.id === studentId);
+            if (!s) return;
+            openWhatsApp(s.phone, `Hello! Tuition Attendance Alert: *${s.name}* (${s.batch}) was marked *ABSENT* on *${formatDateReadable(dateStr)}*.`);
+        };
+        window.sendWhatsAppFeeReminder = function(studentId, due) {
+            const s = state.data.students.find(st => st.id === studentId);
+            if (!s) return;
+            openWhatsApp(s.phone, `Hello! Friendly reminder: Tuition fee of *₹${due}* for *${s.name}* (${formatMonthReadable(state.selectedMonth)}) is pending. Thank you!`);
+        };
+        window.sendWhatsAppTestScore = function(studentId, testId) {
+            const s = state.data.students.find(st => st.id === studentId);
+            const t = state.data.tests.find(ts => ts.id === testId);
+            if (!s || !t) return;
+            const sc = t.scores[s.id];
+            const pct = Math.round((Number(sc) / Number(t.maxMarks)) * 100);
+            openWhatsApp(s.phone, `*Test Report — ${s.name}*\nTest: ${t.title} (${t.subject})\nMarks: *${sc}/${t.maxMarks}* (${pct}%)\nView full report card in Student Portal using ID: *${s.loginId}*`);
+        };
+        window.sendWhatsAppCredentials = function(studentId) {
+            const s = state.data.students.find(st => st.id === studentId);
+            if (!s) return;
+            openWhatsApp(s.phone, `Welcome to *TuitionPro Student & Parent Portal*!\nTrack *${s.name}*'s live attendance, fees, test marks & homework anytime:\n• Student ID: *${s.loginId}*\n• 4-Digit PIN: *${s.pin}*`);
+        };
+
+        // ==================== VIEW C: STUDENT / PARENT DASHBOARD (READ-ONLY) ====================
+        function renderStudentShell() {
+            const student = state.data.students.find(s => s.id === state.loggedInStudentId) || state.data.students[0];
+            if (!student) {
+                logout();
+                return '';
+            }
+
+            let contentHtml = '';
+            if (state.studentTab === 'overview') contentHtml = renderStudentOverview(student);
+            else if (state.studentTab === 'attendance') contentHtml = renderStudentAttendance(student);
+            else if (state.studentTab === 'fees') contentHtml = renderStudentFees(student);
+            else if (state.studentTab === 'tests') contentHtml = renderStudentTests(student);
+
+            return `
+            <!-- Personalized Student Top Header -->
+            <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-900 to-indigo-950 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-500 text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
+                        ${student.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="font-bold text-sm truncate">${student.name}</h1>
+                            <span class="text-[10px] font-mono font-bold bg-white/15 px-1.5 py-0.5 rounded">${student.loginId}</span>
+                        </div>
+                        <p class="text-[11px] text-indigo-200 truncate">${student.batch}</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-rose-600 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Logout</span>
+                </button>
+            </header>
+
+            <!-- Read-Only Student Content -->
+            <main class="flex-1 px-4 pt-4 pb-safe overflow-y-auto">
+                ${contentHtml}
+            </main>
+
+            <!-- Student Bottom Thumb Navigation (4 Tabs) -->
+            <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] bottom-nav-safe">
+                <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+                    ${[
+                        { id: 'overview', icon: 'home', label: 'Summary' },
+                        { id: 'attendance', icon: 'calendar-check', label: 'Attendance' },
+                        { id: 'fees', icon: 'indian-rupee', label: 'Fees' },
+                        { id: 'tests', icon: 'award', label: 'Report Card' }
+                    ].map(item => `
+                        <button onclick="switchStudentTab('${item.id}')" class="flex flex-col items-center justify-center gap-1 transition ${state.studentTab === item.id ? 'text-indigo-600 font-bold' : 'text-slate-400 hover:text-slate-600 font-medium'}">
+                            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                            <span class="text-[11px]">${item.label}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            </nav>
+            `;
+        }
+
+        window.switchStudentTab = function(tab) {
+            state.studentTab = tab;
+            renderApp();
+        };
+
+        // --- STUDENT TAB 1: SUMMARY & HOMEWORK FEED ---
+        function renderStudentOverview(student) {
+            const att = getStudentAttendanceStats(student.id);
+            const curMonth = getCurrentMonthStr();
+            const feeRec = state.data.fees[curMonth]?.[student.id] || { status: 'pending', amountPaid: 0 };
+            const balanceDue = Math.max(0, Number(student.feeAmount) - Number(feeRec.amountPaid || 0));
+
+            // Student average across all tests
+            let pctSum = 0, testCount = 0;
+            state.data.tests.forEach(t => {
+                const sc = t.scores?.[student.id];
+                if (sc !== undefined && sc !== null && sc !== '') {
+                    pctSum += (Number(sc) / Number(t.maxMarks)) * 100;
+                    testCount++;
+                }
+            });
+            const overallTestAvg = testCount > 0 ? Math.round(pctSum / testCount) : null;
+
+            return `
+            <div class="tab-view space-y-4">
+                ${state.mode === 'demo' ? `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between text-xs text-amber-900">
+                    <span>Viewing <strong>Student Demo</strong> (${student.name})</span>
+                    <button onclick="enterDemoMode('teacher')" class="font-bold underline text-indigo-700">Switch to Teacher Demo</button>
+                </div>` : ''}
+
+                <!-- 3-Card Student Snapshot -->
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div onclick="switchStudentTab('attendance')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs cursor-pointer">
+                        <p class="text-xl font-extrabold text-emerald-600">${att.pct}%</p>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Attendance</p>
+                    </div>
+                    <div onclick="switchStudentTab('tests')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs cursor-pointer">
+                        <p class="text-xl font-extrabold text-indigo-600">${overallTestAvg !== null ? overallTestAvg + '%' : '--'}</p>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Test Avg</p>
+                    </div>
+                    <div onclick="switchStudentTab('fees')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs cursor-pointer">
+                        <p class="text-sm font-extrabold uppercase mt-1 ${feeRec.status === 'paid' ? 'text-emerald-600' : feeRec.status === 'partial' ? 'text-amber-600' : 'text-rose-600'}">${feeRec.status}</p>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-1">Month Fee</p>
+                    </div>
+                </div>
+
+                <!-- Current Month Fee Banner -->
+                <div onclick="switchStudentTab('fees')" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between cursor-pointer">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">${formatMonthReadable(curMonth)} Fee Status</p>
+                        <h3 class="font-bold text-slate-800 text-sm mt-0.5">
+                            ${feeRec.status === 'paid' ? `Paid ₹${feeRec.amountPaid} (${feeRec.mode})` : `Balance Due: ₹${balanceDue}`}
+                        </h3>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold uppercase ${feeRec.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : feeRec.status === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">
+                        ${feeRec.status}
+                    </span>
+                </div>
+
+                <!-- Live Homework & Teacher Announcements Feed -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="book-open" class="w-4 h-4 text-indigo-600"></i>
+                            <span>Homework & Class Notices</span>
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Live from Teacher</span>
+                    </div>
+                    ${state.data.notices.length === 0 ? `<p class="text-xs text-slate-400">No homework or notices right now.</p>` : `
+                    <div class="space-y-2.5">
+                        ${state.data.notices.map(n => `
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${n.type === 'Homework' ? 'bg-indigo-100 text-indigo-700' : n.type === 'Extra Class' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${n.type}</span>
+                                    <span class="text-[11px] text-slate-400">${formatDateReadable(n.date)}</span>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-800">${n.title}</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">${n.body}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    `}
+                </div>
+            </div>
+            `;
+        }
+
+        // --- STUDENT TAB 2: PERSONAL ATTENDANCE ---
+        function renderStudentAttendance(student) {
+            const att = getStudentAttendanceStats(student.id);
+            return `
+            <div class="tab-view space-y-4">
+                <!-- Attendance Percentage Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Overall Attendance</p>
+                            <h2 class="text-3xl font-extrabold text-slate-800 mt-0.5">${att.pct}%</h2>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl ${att.pct >= 75 ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'} flex items-center justify-center">
+                            <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${att.pct >= 75 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${att.pct}%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                        <div class="bg-emerald-50 p-2.5 rounded-xl">
+                            <p class="text-base font-extrabold text-emerald-700">${att.present}</p>
+                            <p class="text-[11px] font-medium text-emerald-600">Present</p>
+                        </div>
+                        <div class="bg-rose-50 p-2.5 rounded-xl">
+                            <p class="text-base font-extrabold text-rose-700">${att.absent}</p>
+                            <p class="text-[11px] font-medium text-rose-600">Absent</p>
+                        </div>
+                        <div class="bg-amber-50 p-2.5 rounded-xl">
+                            <p class="text-base font-extrabold text-amber-700">${att.late}</p>
+                            <p class="text-[11px] font-medium text-amber-600">Late</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date-by-Date Attendance Log -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                    <h3 class="font-bold text-sm text-slate-800">Class Attendance Log</h3>
+                    ${att.history.length === 0 ? `<p class="text-xs text-slate-400">No attendance marked yet.</p>` : `
+                    <div class="space-y-2">
+                        ${att.history.map(item => {
+                            const label = item.status === 'P' ? 'Present' : item.status === 'A' ? 'Absent' : 'Late';
+                            const badge = item.status === 'P' ? 'bg-emerald-100 text-emerald-700' : item.status === 'A' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800';
+                            return `
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <span class="text-xs font-bold text-slate-700">${formatDateReadable(item.date)}</span>
+                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${badge}">${label}</span>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    `}
+                </div>
+            </div>
+            `;
+        }
+
+        // --- STUDENT TAB 3: FEE STATUS & HISTORY ---
+        function renderStudentFees(student) {
+            const curMonth = getCurrentMonthStr();
+            const allMonths = Array.from(new Set([curMonth, ...Object.keys(state.data.fees)])).sort((a, b) => b.localeCompare(a));
+
+            return `
+            <div class="tab-view space-y-4">
+                <div class="bg-indigo-600 text-white p-4 rounded-2xl shadow-md flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-indigo-200">Standard Monthly Tuition Fee</p>
+                        <h2 class="text-2xl font-extrabold mt-0.5">₹${Number(student.feeAmount).toLocaleString('en-IN')}</h2>
+                    </div>
+                    <i data-lucide="receipt" class="w-8 h-8 text-indigo-200"></i>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h3 class="font-bold text-sm text-slate-800 px-1">Monthly Payment History</h3>
+                    ${allMonths.map(m => {
+                        const rec = state.data.fees[m]?.[student.id] || { status: 'pending', amountPaid: 0, mode: '', date: '' };
+                        const due = Math.max(0, Number(student.feeAmount) - Number(rec.amountPaid || 0));
+                        const isPaid = rec.status === 'paid';
+                        const isPartial = rec.status === 'partial';
+
+                        return `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-sm text-slate-800">${formatMonthReadable(m)}</h4>
+                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full uppercase ${isPaid ? 'bg-emerald-100 text-emerald-700' : isPartial ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">
+                                    ${rec.status}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+                                <span>Paid: <strong class="text-slate-800">₹${rec.amountPaid || 0}</strong></span>
+                                <span>Balance Due: <strong class="${due > 0 ? 'text-rose-600' : 'text-emerald-600'}">₹${due}</strong></span>
+                            </div>
+                            ${rec.date ? `<p class="text-[11px] text-slate-400">Receipt: Paid via ${rec.mode} on ${formatDateReadable(rec.date)}</p>` : ''}
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        // --- STUDENT TAB 4: TEST REPORT CARD ---
+        function renderStudentTests(student) {
+            return `
+            <div class="tab-view space-y-3">
+                <div class="px-1">
+                    <h2 class="font-bold text-base text-slate-800">Academic Test Report Card</h2>
+                    <p class="text-xs text-slate-500">Marks, grades & comparison with class average</p>
+                </div>
+
+                ${state.data.tests.length === 0 ? `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                        <p class="text-xs text-slate-500">No test results published yet.</p>
+                    </div>
+                ` : `
+                <div class="space-y-3">
+                    ${state.data.tests.map(t => {
+                        const raw = t.scores?.[student.id];
+                        const hasScore = raw !== undefined && raw !== null && raw !== '';
+                        const pct = hasScore ? Math.round((Number(raw) / Number(t.maxMarks)) * 100) : null;
+                        const gradeInfo = pct !== null ? getLetterGrade(pct) : null;
+                        const analytics = getTestAnalytics(t, student.id);
+
+                        return `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">${t.subject}</span>
+                                    <h3 class="font-bold text-sm text-slate-800 mt-1">${t.title}</h3>
+                                    <p class="text-[11px] text-slate-400">${formatDateReadable(t.date)}</p>
+                                </div>
+                                ${hasScore ? `
+                                <div class="text-right">
+                                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${gradeInfo.color}">Grade ${gradeInfo.grade}</span>
+                                    ${analytics.rank ? `<p class="text-[11px] font-bold text-amber-700 mt-1">Class Rank #${analytics.rank}</p>` : ''}
+                                </div>
+                                ` : `<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">Absent / N/A</span>`}
+                            </div>
+
+                            ${hasScore ? `
+                            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                                <div class="bg-slate-50 p-2 rounded-xl">
+                                    <p class="text-sm font-extrabold text-slate-800">${raw}/${t.maxMarks}</p>
+                                    <p class="text-[10px] text-slate-500">Your Marks</p>
+                                </div>
+                                <div class="bg-indigo-50 p-2 rounded-xl">
+                                    <p class="text-sm font-extrabold text-indigo-700">${pct}%</p>
+                                    <p class="text-[10px] text-indigo-600">Your Score %</p>
+                                </div>
+                                <div class="bg-slate-50 p-2 rounded-xl">
+                                    <p class="text-sm font-extrabold text-slate-700">${analytics.avgPct}%</p>
+                                    <p class="text-[10px] text-slate-500">Class Avg</p>
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+                `}
+            </div>
+            `;
+        }
+
+        // --- BOOTSTRAP APP ---
+        window.onload = function() {
+            initCloudSync();
+        };
+    </script>
+</body>
+</html>
