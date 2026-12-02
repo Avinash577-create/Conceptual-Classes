@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>TuitionPro - Dual Portal Tuition Manager</title>
+    <title>Conceptual Classes - Dual Portal Tuition Manager</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -51,7 +51,7 @@
                 <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto animate-pulse">
                     <i data-lucide="graduation-cap" class="w-7 h-7"></i>
                 </div>
-                <p class="text-sm font-semibold text-slate-600">Initializing TuitionPro Cloud...</p>
+                <p class="text-sm font-semibold text-slate-600">Initializing Conceptual Classes Cloud...</p>
             </div>
         </div>
     </div>
@@ -809,7 +809,7 @@
                     <div class="w-16 h-16 rounded-3xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center mx-auto shadow-xl">
                         <i data-lucide="graduation-cap" class="w-9 h-9 text-white"></i>
                     </div>
-                    <h1 class="text-2xl font-extrabold tracking-tight">TuitionPro</h1>
+                    <h1 class="text-2xl font-extrabold tracking-tight">Conceptual Classes</h1>
                     <p class="text-xs text-indigo-200 font-medium">Smart Attendance, Fees & Report Cards</p>
                 </div>
 
@@ -1654,7 +1654,7 @@
         window.sendWhatsAppCredentials = function(studentId) {
             const s = state.data.students.find(st => st.id === studentId);
             if (!s) return;
-            openWhatsApp(s.phone, `Welcome to *TuitionPro Student & Parent Portal*!\nTrack *${s.name}*'s live attendance, fees, test marks & homework anytime:\n• Student ID: *${s.loginId}*\n• 4-Digit PIN: *${s.pin}*`);
+            openWhatsApp(s.phone, `Welcome to *Conceptual Classes Student & Parent Portal*!\nTrack *${s.name}*'s live attendance, fees, test marks & homework anytime:\n• Student ID: *${s.loginId}*\n• 4-Digit PIN: *${s.pin}*`);
         };
 
         // ==================== VIEW C: STUDENT / PARENT DASHBOARD (READ-ONLY) ====================
